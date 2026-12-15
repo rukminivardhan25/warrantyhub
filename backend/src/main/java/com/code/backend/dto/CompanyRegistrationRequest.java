@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.util.Locale;
+
 public class CompanyRegistrationRequest {
 
     @NotBlank
@@ -15,10 +17,6 @@ public class CompanyRegistrationRequest {
     @Email
     @Size(max = 150)
     private String email;
-
-    @NotBlank
-    @Size(min = 8, max = 72)
-    private String password;
 
     @Size(max = 20)
     private String contactNumber;
@@ -36,15 +34,9 @@ public class CompanyRegistrationRequest {
     }
 
     public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
+        this.email = email == null
+                ? null
+                : email.trim().toLowerCase(Locale.ROOT);
     }
 
     public String getContactNumber() {

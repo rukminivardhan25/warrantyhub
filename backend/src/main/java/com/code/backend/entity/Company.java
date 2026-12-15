@@ -26,6 +26,12 @@ public class Company {
 
     private LocalDateTime createdAt;
 
+    @Column(nullable = false, unique = true, length = 30)
+    private String companyCode;
+
+    @Column(nullable = false)
+    private Long nextProductNumber = 1L;
+
     public Company() {
     }
 
@@ -72,5 +78,20 @@ public class Company {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+    public String getCompanyCode() {
+        return companyCode;
+    }
+
+    public void setCompanyCode(String companyCode) {
+        this.companyCode = companyCode;
+    }
+
+    public Long getNextProductNumber() {
+        return nextProductNumber;
+    }
+
+    public void setNextProductNumber(Long nextProductNumber) {
+        this.nextProductNumber = nextProductNumber;
     }
 }

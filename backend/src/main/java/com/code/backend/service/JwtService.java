@@ -1,6 +1,6 @@
 
 package com.code.backend.service;
-
+import com.code.backend.entity.Customer;
 import com.code.backend.entity.Company;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -63,5 +63,20 @@ public class JwtService {
     public long getExpiration() {
         return expiration;
     }
+
+    public String generateToken(Customer customer) {
+
+        return Jwts.builder()
+                .subject(customer.getMobileNumber())
+                .claim("customerId", customer.getCustomerId())
+                .claim("userType", "CUSTOMER")
+                .issuedAt(new Date())
+                .expiration(
+                        new Date(System.currentTimeMillis() + expiration)
+                )
+                .signWith(getSigningKey())
+                .compact();
+    }
+
 }
 

@@ -47,7 +47,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/companies/register",
-                                "/api/companies/login"
+                                "/api/companies/register/verify-otp",
+                                "/api/companies/register/resend-otp",
+                                "/api/companies/register/complete",
+                                "/api/companies/login",
+                                "/api/customer/register",
+                                "/api/customer/login"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
