@@ -7,13 +7,12 @@ import com.code.backend.entity.Company;
 import com.code.backend.entity.PendingCompanyRegistration;
 import com.code.backend.repository.CompanyRepository;
 import com.code.backend.repository.PendingCompanyRegistrationRepository;
-import org.springframework.beans.factory.annotation.Value;
+import com.code.backend.validation.CompanyPasswordPolicy;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Locale;
@@ -33,7 +32,6 @@ public class CompanyRegistrationService {
     private final CompanyRegistrationEmailService emailService;
     private final CompanyRegistrationRateLimitService rateLimitService;
     private final OtpProtectionService otpProtectionService;
-    private final int passwordByteLimit;
 
     public CompanyRegistrationService(
             CompanyRepository companyRepository,
@@ -41,16 +39,13 @@ public class CompanyRegistrationService {
             CompanyService companyService,
             CompanyRegistrationEmailService emailService,
             CompanyRegistrationRateLimitService rateLimitService,
-            OtpProtectionService otpProtectionService,
-            @Value("${warrantyhub.registration.bcrypt-max-bytes:72}")
-            int passwordByteLimit) {
+            OtpProtectionService otpProtectionService) {
         this.companyRepository = companyRepository;
         this.registrationRepository = registrationRepository;
         this.companyService = companyService;
         this.emailService = emailService;
         this.rateLimitService = rateLimitService;
         this.otpProtectionService = otpProtectionService;
-        this.passwordByteLimit = passwordByteLimit;
     }
 
     @Transactional
@@ -242,17 +237,7 @@ public class CompanyRegistrationService {
             String password,
             String confirmPassword,
             String clientId) {
-        if (!password.equals(confirmPassword)) {
-            throw new CompanyRegistrationException(
-                    HttpStatus.BAD_REQUEST,
-                    "Password and confirmation do not match.");
-        }
-        if (password.getBytes(StandardCharsets.UTF_8).length
-                > passwordByteLimit) {
-            throw new CompanyRegistrationException(
-                    HttpStatus.BAD_REQUEST,
-                    "Password exceeds the supported BCrypt length.");
-        }
+        CompanyPasswordPolicy.validate(password, confirmPassword);
 
         PendingCompanyRegistration registration =
                 getRegistrationForUpdate(registrationId, clientId);

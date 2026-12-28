@@ -7,6 +7,7 @@ public record CustomerLoginResponse(
         long expiresIn,
         Long customerId,
         String fullName,
-        String mobileNumber
+        String mobileNumber,
+        String email
 ) {
 }

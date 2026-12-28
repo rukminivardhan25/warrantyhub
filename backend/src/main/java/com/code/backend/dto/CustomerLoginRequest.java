@@ -1,18 +1,36 @@
 
 package com.code.backend.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Size;
+
 public class CustomerLoginRequest {
 
-    private String mobileNumber;
+    @NotBlank
+    @Email
+    @Size(max = 150)
+    private String email;
+
+    @NotBlank
+    private String password;
 
     public CustomerLoginRequest() {
     }
 
-    public String getMobileNumber() {
-        return mobileNumber;
+    public String getEmail() {
+        return email;
     }
 
-    public void setMobileNumber(String mobileNumber) {
-        this.mobileNumber = mobileNumber;
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

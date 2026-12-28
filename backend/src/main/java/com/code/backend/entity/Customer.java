@@ -18,8 +18,11 @@ public class Customer {
     @Column(nullable = false, unique = true, length = 20)
     private String mobileNumber;
 
-    @Column(length = 150)
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
+
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
 
     @Column(nullable = false, length = 100)
     private String houseNumber;
@@ -39,14 +42,25 @@ public class Customer {
     @Column(nullable = false, length = 100)
     private String country;
 
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
 
     public Customer() {
     }
 
     @PrePersist
     public void onCreate() {
-        createdAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 
     public Long getCustomerId() {
@@ -75,6 +89,14 @@ public class Customer {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public String getHouseNumber() {
@@ -127,5 +149,13 @@ public class Customer {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

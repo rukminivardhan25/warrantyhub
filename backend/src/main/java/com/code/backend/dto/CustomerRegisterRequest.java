@@ -1,16 +1,47 @@
 
 package com.code.backend.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class CustomerRegisterRequest {
 
+    @NotBlank
+    @Size(max = 150)
     private String fullName;
+
+    @NotBlank
+    @Size(max = 20)
     private String mobileNumber;
+
+    @NotBlank
+    @Email
+    @Size(max = 150)
     private String email;
+
+    @NotBlank
+    @Size(max = 100)
     private String houseNumber;
+
+    @NotBlank
+    @Size(max = 150)
     private String street;
+
+    @NotBlank
+    @Size(max = 100)
     private String city;
+
+    @NotBlank
+    @Size(max = 100)
     private String state;
+
+    @NotBlank
+    @Size(max = 10)
     private String pinCode;
+
+    @NotBlank
+    @Size(max = 100)
     private String country;
 
     public CustomerRegisterRequest() {

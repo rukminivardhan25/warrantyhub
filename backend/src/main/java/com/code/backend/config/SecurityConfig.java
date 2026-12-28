@@ -50,10 +50,27 @@ public class SecurityConfig {
                                 "/api/companies/register/verify-otp",
                                 "/api/companies/register/resend-otp",
                                 "/api/companies/register/complete",
+                                "/api/companies/forgot-password",
+                                "/api/companies/forgot-password/verify-otp",
+                                "/api/companies/forgot-password/resend-otp",
+                                "/api/companies/reset-password",
                                 "/api/companies/login",
-                                "/api/customer/register",
-                                "/api/customer/login"
+                                "/api/customer/register/request-otp",
+                                "/api/customer/register/verify-otp",
+                                "/api/customer/register/resend-otp",
+                                "/api/customer/register/complete",
+                                "/api/customer/login",
+                                "/api/customer/password/setup/request-otp",
+                                "/api/customer/password/setup/verify-otp",
+                                "/api/customer/password/setup/resend-otp",
+                                "/api/customer/password/setup/complete"
                         ).permitAll()
+                        .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                        .requestMatchers(
+                                "/api/company/**",
+                                "/api/companies/**"
+                        ).hasRole("COMPANY")
+                        .requestMatchers("/api/product-categories/**").authenticated()
                         .anyRequest().authenticated()
                 )
 

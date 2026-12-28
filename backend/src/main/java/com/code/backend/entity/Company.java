@@ -32,6 +32,9 @@ public class Company {
     @Column(nullable = false)
     private Long nextProductNumber = 1L;
 
+    @Column(name = "token_version", nullable = false)
+    private Long tokenVersion = 0L;
+
     public Company() {
     }
 
@@ -93,5 +96,13 @@ public class Company {
 
     public void setNextProductNumber(Long nextProductNumber) {
         this.nextProductNumber = nextProductNumber;
+    }
+
+    public Long getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(Long tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 }

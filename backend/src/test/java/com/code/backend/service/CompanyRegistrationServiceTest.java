@@ -61,8 +61,7 @@ class CompanyRegistrationServiceTest {
                 companyService,
                 emailService,
                 rateLimitService,
-                otpProtectionService,
-                72
+                otpProtectionService
         );
 
         CompanyRegistrationChallengeResponse response = service.initiate(
@@ -111,8 +110,7 @@ class CompanyRegistrationServiceTest {
                 companyService,
                 emailService,
                 rateLimitService,
-                otpProtectionService,
-                72
+                otpProtectionService
         );
 
         CompanyRegistrationOtpResponse result =
@@ -161,8 +159,7 @@ class CompanyRegistrationServiceTest {
                 companyService,
                 emailService,
                 rateLimitService,
-                otpProtectionService,
-                72
+                otpProtectionService
         );
 
         service.resendOtp("challenge-id", "device-a", "127.0.0.1");
@@ -204,8 +201,7 @@ class CompanyRegistrationServiceTest {
                 companyService,
                 emailService,
                 rateLimitService,
-                otpProtectionService,
-                72
+                otpProtectionService
         );
 
         CompanyRegistrationOtpResponse result = null;
@@ -263,8 +259,7 @@ class CompanyRegistrationServiceTest {
                 companyService,
                 emailService,
                 rateLimitService,
-                otpProtectionService,
-                72
+                otpProtectionService
         );
 
         CompanyResponse response = service.complete(

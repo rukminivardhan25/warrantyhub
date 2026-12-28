@@ -12,6 +12,11 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     Optional<Company> findByEmail(String email);
 
+    @Query("SELECT c FROM Company c WHERE LOWER(c.email) = :email")
+    Optional<Company> findByNormalizedEmail(
+            @Param("email") String normalizedEmail
+    );
+
     boolean existsByEmail(String email);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Company c WHERE c.companyId = :companyId")

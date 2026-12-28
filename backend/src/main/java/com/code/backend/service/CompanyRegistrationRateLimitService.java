@@ -30,17 +30,76 @@ public class CompanyRegistrationRateLimitService {
     @Value("${warrantyhub.registration.ip-limit:10}")
     private int ipLimit;
 
+    @Value("${warrantyhub.password-reset.rate-window-minutes:15}")
+    private long passwordResetWindowMinutes;
+
+    @Value("${warrantyhub.password-reset.email-limit:3}")
+    private int passwordResetEmailLimit;
+
+    @Value("${warrantyhub.password-reset.ip-limit:10}")
+    private int passwordResetIpLimit;
+
+    @Value("${warrantyhub.customer-email-otp.rate-window-minutes:15}")
+    private long customerEmailOtpWindowMinutes;
+
+    @Value("${warrantyhub.customer-email-otp.email-limit:5}")
+    private int customerEmailOtpEmailLimit;
+
+    @Value("${warrantyhub.customer-email-otp.ip-limit:20}")
+    private int customerEmailOtpIpLimit;
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public boolean recordAndCheck(String email, String ipAddress) {
+        return recordAndCheck(
+                "email:" + email,
+                "ip:" + ipAddress,
+                windowMinutes,
+                emailLimit,
+                ipLimit
+        );
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean recordPasswordResetAndCheck(
+            String email,
+            String ipAddress) {
+        return recordAndCheck(
+                "password-reset:email:" + email,
+                "password-reset:ip:" + ipAddress,
+                passwordResetWindowMinutes,
+                passwordResetEmailLimit,
+                passwordResetIpLimit
+        );
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean recordCustomerEmailOtpAndCheck(
+            String email,
+            String ipAddress) {
+        return recordAndCheck(
+                "customer-email-otp:email:" + email,
+                "customer-email-otp:ip:" + ipAddress,
+                customerEmailOtpWindowMinutes,
+                customerEmailOtpEmailLimit,
+                customerEmailOtpIpLimit
+        );
+    }
+
+    private boolean recordAndCheck(
+            String emailBucket,
+            String ipBucket,
+            long windowMinutes,
+            int emailLimit,
+            int ipLimit) {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         Duration window = Duration.ofMinutes(windowMinutes);
         LocalDateTime cutoff = now.minus(window);
 
-        recordBucket("email:" + email, now, cutoff);
-        int emailRequests = getRequestCount("email:" + email);
+        recordBucket(emailBucket, now, cutoff);
+        int emailRequests = getRequestCount(emailBucket);
 
-        recordBucket("ip:" + ipAddress, now, cutoff);
-        int ipRequests = getRequestCount("ip:" + ipAddress);
+        recordBucket(ipBucket, now, cutoff);
+        int ipRequests = getRequestCount(ipBucket);
 
         entityManager.createNativeQuery("""
                 DELETE FROM company_registration_rate_limits

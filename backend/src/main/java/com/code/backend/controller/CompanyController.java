@@ -9,11 +9,19 @@ import com.code.backend.dto.CompanyRegistrationErrorResponse;
 import com.code.backend.dto.CompanyRegistrationOtpResponse;
 import com.code.backend.dto.CompanyResponse;
 import com.code.backend.dto.CompleteCompanyRegistrationRequest;
+import com.code.backend.dto.ForgotCompanyPasswordRequest;
 import com.code.backend.dto.LoginResponse;
+import com.code.backend.dto.PasswordResetOtpResponse;
+import com.code.backend.dto.PasswordResetRequestResponse;
+import com.code.backend.dto.PasswordResetResponse;
 import com.code.backend.dto.ResendCompanyRegistrationOtpRequest;
+import com.code.backend.dto.ResendPasswordResetOtpRequest;
+import com.code.backend.dto.ResetCompanyPasswordRequest;
 import com.code.backend.dto.VerifyCompanyRegistrationOtpRequest;
+import com.code.backend.dto.VerifyPasswordResetOtpRequest;
 import com.code.backend.service.CompanyRegistrationException;
 import com.code.backend.service.CompanyRegistrationService;
+import com.code.backend.service.CompanyPasswordResetService;
 import com.code.backend.service.CompanyService;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,12 +43,15 @@ public class CompanyController {
 
     private final CompanyService companyService;
     private final CompanyRegistrationService registrationService;
+    private final CompanyPasswordResetService passwordResetService;
 
     public CompanyController(
             CompanyService companyService,
-            CompanyRegistrationService registrationService) {
+            CompanyRegistrationService registrationService,
+            CompanyPasswordResetService passwordResetService) {
         this.companyService = companyService;
         this.registrationService = registrationService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
@@ -105,6 +116,52 @@ public class CompanyController {
                         request.confirmPassword(),
                         clientId
                 ));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<PasswordResetRequestResponse> requestPasswordReset(
+            @Valid @RequestBody ForgotCompanyPasswordRequest request,
+            HttpServletRequest servletRequest) {
+        return ResponseEntity.accepted()
+                .body(passwordResetService.requestReset(
+                        request.getEmail(),
+                        servletRequest.getRemoteAddr()
+                ));
+    }
+
+    @PostMapping("/forgot-password/verify-otp")
+    public ResponseEntity<PasswordResetOtpResponse> verifyPasswordResetOtp(
+            @Valid @RequestBody VerifyPasswordResetOtpRequest request) {
+        PasswordResetOtpResponse response =
+                passwordResetService.verifyOtp(
+                        request.resetRequestId(),
+                        request.otp()
+                );
+        if (response.verified()) {
+            return ResponseEntity.ok(response);
+        }
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @PostMapping("/forgot-password/resend-otp")
+    public ResponseEntity<PasswordResetRequestResponse> resendPasswordResetOtp(
+            @Valid @RequestBody ResendPasswordResetOtpRequest request,
+            HttpServletRequest servletRequest) {
+        return ResponseEntity.accepted()
+                .body(passwordResetService.resendOtp(
+                        request.resetRequestId(),
+                        servletRequest.getRemoteAddr()
+                ));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<PasswordResetResponse> resetPassword(
+            @Valid @RequestBody ResetCompanyPasswordRequest request) {
+        return ResponseEntity.ok(passwordResetService.resetPassword(
+                request.resetToken(),
+                request.newPassword(),
+                request.confirmPassword()
+        ));
     }
 
     // Company Login

@@ -46,6 +46,14 @@ public class OtpProtectionService {
         );
     }
 
+    public String generateResetToken(String resetRequestId) {
+        byte[] randomToken = new byte[32];
+        secureRandom.nextBytes(randomToken);
+        return resetRequestId + "."
+                + Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(randomToken);
+    }
+
     public byte[] calculateHmac(
             String registrationId,
             String email,
@@ -71,6 +79,31 @@ public class OtpProtectionService {
         return MessageDigest.isEqual(
                 expectedHmac,
                 calculateHmac(registrationId, email, otp)
+        );
+    }
+
+    public byte[] calculateResetTokenHmac(
+            String resetRequestId,
+            String email,
+            String resetToken) {
+        return calculateHmac(
+                "password-reset-token:" + resetRequestId,
+                email,
+                resetToken
+        );
+    }
+
+    public boolean matchesResetToken(
+            byte[] expectedHmac,
+            String resetRequestId,
+            String email,
+            String resetToken) {
+        if (expectedHmac == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                expectedHmac,
+                calculateResetTokenHmac(resetRequestId, email, resetToken)
         );
     }
 }

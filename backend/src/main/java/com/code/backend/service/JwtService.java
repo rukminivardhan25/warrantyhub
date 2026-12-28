@@ -34,6 +34,13 @@ public class JwtService {
         return Jwts.builder()
                 .subject(company.getEmail())
                 .claim("companyId", company.getCompanyId())
+                .claim("userType", "COMPANY")
+                .claim(
+                        "tokenVersion",
+                        company.getTokenVersion() == null
+                                ? 0L
+                                : company.getTokenVersion()
+                )
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(getSigningKey())
@@ -67,7 +74,7 @@ public class JwtService {
     public String generateToken(Customer customer) {
 
         return Jwts.builder()
-                .subject(customer.getMobileNumber())
+                .subject(customer.getEmail())
                 .claim("customerId", customer.getCustomerId())
                 .claim("userType", "CUSTOMER")
                 .issuedAt(new Date())
